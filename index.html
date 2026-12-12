@@ -527,7 +527,7 @@ Man Dontbeyours | https://www.facebook.com/man.ucl.167
     enter.addEventListener('click', () => { start(); dismiss(); });
     enter.focus({preventScroll: true});
     // if this browser already allows sound, skip the screen
-    audio.play().then(() => { dismiss(); ui(); }).catch(() => {});
+    // (off) the enter screen now always waits for a click
   }
 }
 </script>
