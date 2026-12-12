@@ -332,7 +332,7 @@ Man Dontbeyours | https://www.facebook.com/man.ucl.167
   }
 
   $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); page = 1; render(); });
-  const toTop = () => $('#members').scrollIntoView({behavior: 'smooth'});
+  let py = 0; ['#prev', '#next'].forEach(s => $(s).addEventListener('pointerdown', () => { py = $('#pager').getBoundingClientRect().top; })); const toTop = () => { if (py) window.scrollBy(0, $('#pager').getBoundingClientRect().top - py); py = 0; };
   $('#prev').addEventListener('click', () => { page--; render(); toTop(); });
   $('#next').addEventListener('click', () => { page++; render(); toTop(); });
 
