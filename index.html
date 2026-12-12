@@ -24,9 +24,12 @@ a{color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,.foot{position:relative;z-index:1}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <style>
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px);background:rgba(11,10,13,.82);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
@@ -55,7 +58,9 @@ a{color:inherit}
 main{flex:1;display:flex;flex-direction:column}
 .hero{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3vh,30px);padding:clamp(26px,5vh,56px) 16px clamp(40px,7vh,72px);text-align:center}
 .ghost{position:absolute;left:50%;top:46%;width:min(820px,115vw);transform:translate(-50%,-50%) rotate(-8deg);opacity:.13;pointer-events:none;filter:blur(.5px)}
-.sticker{position:relative;width:min(760px,94vw);height:auto;filter:drop-shadow(0 18px 28px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(255,92,138,.25));animation:bob 5s ease-in-out infinite}
+.tilt{position:relative;display:grid;place-items:center;--rx:0deg;--ry:0deg;--beat:0;transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--beat) * .045));transition:transform .25s ease-out}
+.glow{position:absolute;inset:8% 14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,92,138,.55),rgba(255,92,138,0));opacity:calc(.35 + var(--beat) * .65);transform:scale(calc(1 + var(--beat) * .25));filter:blur(18px);pointer-events:none}
+.sticker{position:relative;width:min(760px,94vw);height:auto;filter:drop-shadow(0 18px 28px rgba(0,0,0,.6));animation:bob 5s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-10px) rotate(-1deg)}}
 .spark{position:absolute;width:28px;height:28px;color:var(--pink2);pointer-events:none}
 .tag{position:relative;margin:-6px 0 0;font:600 clamp(15px,2.2vw,18px)/1.4 Mali,sans-serif;color:var(--dim)}
@@ -74,7 +79,7 @@ main{flex:1;display:flex;flex-direction:column}
   <svg class="spark" style="left:8%;top:18%" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg>
   <svg class="spark" style="right:10%;top:12%;width:18px;color:#ff5c8a" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg>
   <svg class="spark" style="right:14%;bottom:22%;width:22px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg>
-  <img class="sticker" src="img/hero.webp" alt="Don't be your" width="1100" height="663">
+  <div class="tilt" id="tilt"><div class="glow"></div><img class="sticker" src="img/hero.webp" alt="Don't be your" width="1100" height="663"></div>
   <div class="cta">
     <a class="b p" href="" data-empty>DONTBEYOURS GANG</a>
     <a class="b w" href="#members">MEMBERS <small id="n1"></small></a>
@@ -94,6 +99,8 @@ main{flex:1;display:flex;flex-direction:column}
 .search svg{position:absolute;right:20px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:#111;pointer-events:none}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px}
 .card{display:flex;align-items:center;gap:14px;min-height:78px;padding:12px 16px;border-radius:18px;border:3px solid #111;background:#fff;color:#111;text-decoration:none;box-shadow:5px 5px 0 #000,0 0 0 3px var(--pink);transition:transform .15s,box-shadow .15s}
+.grid li{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i) * 35ms)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
 li:nth-child(4n+2) .card,li:nth-child(4n+3) .card{background:var(--pink2)}
 a.card:hover{transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:7px 7px 0 #000,0 0 0 3px var(--hot)}
 .av{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;background:#000;border:3px solid #111;box-shadow:0 0 0 2px var(--pink)}
@@ -132,11 +139,72 @@ a.card:hover .fb{background:#1877f2}
 <style>
 .foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 16px;border-top:2px solid var(--line);color:#8b7f86;font:500 14px Fredoka,sans-serif}
 .foot img{height:30px;width:auto;opacity:.8}
-.toast{position:fixed;left:50%;bottom:28px;z-index:9;transform:translate(-50%,20px);padding:12px 20px;border-radius:99px;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #000;font:600 15px Mali,sans-serif;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:100px;z-index:9;transform:translate(-50%,20px);padding:12px 20px;border-radius:99px;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #000;font:600 15px Mali,sans-serif;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.foot{padding-bottom:96px}}
+
+/* music player */
+.player{position:fixed;right:max(14px,2vw);bottom:max(14px,2vw);z-index:8;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(18,16,21,.88);backdrop-filter:blur(10px);border:2px solid #2c2a31;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.pbtn{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid #111;background:var(--pink);color:#111;cursor:pointer;box-shadow:3px 3px 0 #000}
+.pbtn svg{width:20px;height:20px}
+.eq{display:none;align-items:flex-end;gap:3px;height:18px}
+.eq i{width:4px;border-radius:2px;background:#111;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:5px}50%{height:18px}}
+.player.playing .pbtn .ic-play{display:none}
+.player.playing .pbtn:not(:hover) .eq{display:flex}
+.player.playing .pbtn:not(:hover) .ic-pause{display:none}
+.player:not(.playing) .ic-pause{display:none}
+.player:not(.playing) .eq{display:none}
+.track{display:flex;flex-direction:column;line-height:1.15;max-width:150px}
+.track b{font:700 13px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track small{font:500 11px Fredoka,sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mute{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
+.mute:hover{background:rgba(255,255,255,.08)}
+.mute svg{width:22px;height:22px}
+.mute .ic-off{display:none}.player.muted .mute .ic-on{display:none}.player.muted .mute .ic-off{display:block}
+.vol{width:96px;height:44px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;--v:50%}
+.vol::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--pink) var(--v),#3a3740 var(--v))}
+.vol::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--pink) var(--v),#3a3740 var(--v))}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff;border:3px solid #111}
+.vol::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #111}
+.hint{position:absolute;right:6px;bottom:calc(100% + 12px);padding:8px 14px;border-radius:14px;background:#fff;color:#111;border:3px solid #111;box-shadow:3px 3px 0 #000;font:600 14px Mali,Fredoka,sans-serif;white-space:nowrap;animation:nudge 1.6s ease-in-out infinite}
+.hint::after{content:"";position:absolute;right:22px;top:100%;border:8px solid transparent;border-top-color:#111}
+@keyframes nudge{50%{transform:translateY(-5px)}}
+@media(max-width:600px){.player{left:50%;right:auto;transform:translateX(-50%);bottom:12px}.track{display:none}.vol{width:110px}}
+
+/* page switch wipe */
+.wipe{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-items:center;background:var(--pink);clip-path:circle(0% at var(--x,50%) var(--y,50%))}
+.wipe::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.12) 2px,transparent 2.5px) 0 0/26px 26px}
+.wipe img{position:relative;width:min(300px,60vw);height:auto;filter:drop-shadow(0 6px 0 #111) drop-shadow(0 0 0 #111);transform:scale(.6) rotate(-10deg);opacity:0}
+.wipe.in{pointer-events:auto;animation:wipeIn .42s cubic-bezier(.7,0,.3,1) forwards}
+.wipe.in img{animation:logoIn .42s .1s cubic-bezier(.2,1.6,.4,1) forwards}
+.wipe.out{animation:wipeOut .5s cubic-bezier(.7,0,.3,1) forwards}
+.wipe.out img{transform:scale(1) rotate(0);opacity:1;animation:logoOut .3s ease-in forwards}
+@keyframes wipeIn{from{clip-path:circle(0% at var(--x) var(--y))}to{clip-path:circle(150% at var(--x) var(--y))}}
+@keyframes wipeOut{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
+@keyframes logoIn{to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes logoOut{to{transform:scale(1.3) translateY(-30px);opacity:0}}
 </style>
 <footer class="foot"><img src="img/script.webp" alt="" width="35" height="30"> © 2026 Dontbeyours</footer>
 <div class="toast" id="toast" role="status"></div>
+<div class="wipe" id="wipe" aria-hidden="true"><img src="img/script.webp" alt=""></div>
+
+<audio id="bgm" src="audio/impulsive.mp3" loop preload="auto"></audio>
+<div class="player" id="player">
+  <span class="hint" id="hint" data-t="hint">Tap anywhere for music 🎵</span>
+  <button class="pbtn" id="play" type="button">
+    <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+    <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+  <span class="track"><b>IMPULSIVE (Remix)</b><small>Thekidszn ft. Jordan Adetunji</small></span>
+  <button class="mute" id="mute" type="button">
+    <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
+  </button>
+  <input class="vol" id="vol" type="range" min="0" max="100" value="50">
+</div>
 
 <script>
 {
@@ -188,10 +256,12 @@ Zelost Dontbeyours | https://www.facebook.com/profile.php?id=100073610091378
   const T = {
     th: {home:'หน้าแรก', members:'สมาชิก', tag:'แก๊ง <b>Dontbeyours</b> — อย่าเป็นของใคร', search:'ค้นหาชื่อสมาชิก...', prev:'ก่อนหน้า', next:'ถัดไป',
          page:(p,n)=>`หน้า ${p} จาก ${n}`, total:n=>`สมาชิกทั้งหมด ${n} คน`, found:(a,n)=>`พบ ${a} จาก ${n} คน`, empty:'ไม่พบสมาชิกที่ค้นหา',
-         nolink:'ยังไม่มีลิงก์เฟส', toast:'ปุ่มนี้ยังไม่ได้ใส่ลิงก์', fbOf:'Facebook ของ', tMem:'สมาชิก · Dontbeyours'},
+         nolink:'ยังไม่มีลิงก์เฟส', toast:'ปุ่มนี้ยังไม่ได้ใส่ลิงก์', fbOf:'Facebook ของ', tMem:'สมาชิก · Dontbeyours',
+         hint:'แตะตรงไหนก็ได้เพื่อเปิดเพลง 🎵', play:'เปิดเพลง', pause:'หยุดเพลง', mute:'ปิดเสียง', unmute:'เปิดเสียง', vol:'ระดับเสียง'},
     en: {home:'Home', members:'Members', tag:'The <b>Dontbeyours</b> gang — belong to no one', search:'Search members...', prev:'Prev', next:'Next',
          page:(p,n)=>`Page ${p} of ${n}`, total:n=>`${n} members`, found:(a,n)=>`${a} of ${n} members`, empty:'No members found',
-         nolink:'No Facebook link yet', toast:'This button has no link yet', fbOf:'Facebook of', tMem:'Members · Dontbeyours'}
+         nolink:'No Facebook link yet', toast:'This button has no link yet', fbOf:'Facebook of', tMem:'Members · Dontbeyours',
+         hint:'Tap anywhere for music 🎵', play:'Play music', pause:'Pause music', mute:'Mute', unmute:'Unmute', vol:'Volume'}
   };
   let lang = 'en';
   try { lang = localStorage.getItem('dby-lang') || 'en'; } catch (e) {}
@@ -203,6 +273,7 @@ Zelost Dontbeyours | https://www.facebook.com/profile.php?id=100073610091378
     document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = L()[el.dataset.tp]; el.setAttribute('aria-label', L()[el.dataset.tp]); });
     document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
     route(true);
+    if (window.__dbyPlayerUI) window.__dbyPlayerUI();
   }
   document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
     lang = b.dataset.lang;
@@ -216,12 +287,12 @@ Zelost Dontbeyours | https://www.facebook.com/profile.php?id=100073610091378
     const pages = Math.max(1, Math.ceil(list.length / PER));
     page = Math.min(Math.max(1, page), pages);
     const slice = list.slice((page - 1) * PER, page * PER);
-    $('#list').innerHTML = slice.length ? slice.map(m => {
+    $('#list').innerHTML = slice.length ? slice.map((m, k) => {
       const name = esc(m.n), t = esc(m.fb ? fbText(m.fb) : L().nolink);
       const inner = `<img class="av" src="img/avatar.webp" alt="" width="50" height="50" loading="lazy"><span class="who"><b>${name}</b><small>${t}</small></span><span class="fb">${FB}</span>`;
       return m.fb
-        ? `<li><a class="card" href="${esc(fbUrl(m.fb))}" target="_blank" rel="noopener" aria-label="${esc(L().fbOf)} ${name}">${inner}</a></li>`
-        : `<li><div class="card">${inner}</div></li>`;
+        ? `<li style="--i:${k}"><a class="card" href="${esc(fbUrl(m.fb))}" target="_blank" rel="noopener" aria-label="${esc(L().fbOf)} ${name}">${inner}</a></li>`
+        : `<li style="--i:${k}"><div class="card">${inner}</div></li>`;
     }).join('') : `<li class="empty">${esc(L().empty)}</li>`;
     $('#pg').textContent = L().page(page, pages);
     $('#prev').disabled = page <= 1;
@@ -242,8 +313,9 @@ Zelost Dontbeyours | https://www.facebook.com/profile.php?id=100073610091378
   }
 
   $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); page = 1; render(); });
-  $('#prev').addEventListener('click', () => { page--; render(); });
-  $('#next').addEventListener('click', () => { page++; render(); });
+  const toTop = () => $('#members').scrollIntoView({behavior: 'smooth'});
+  $('#prev').addEventListener('click', () => { page--; render(); toTop(); });
+  $('#next').addEventListener('click', () => { page++; render(); toTop(); });
 
   let tm;
   document.addEventListener('click', e => {
@@ -256,8 +328,172 @@ Zelost Dontbeyours | https://www.facebook.com/profile.php?id=100073610091378
     tm = setTimeout(() => t.classList.remove('on'), 1800);
   });
 
-  window.addEventListener('hashchange', () => route());
+  // ---------- page switch effect ----------
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wipe = $('#wipe');
+  let lastPt = {x: innerWidth / 2, y: innerHeight / 2}, busy = false;
+  document.addEventListener('pointerdown', e => { lastPt = {x: e.clientX, y: e.clientY}; }, true);
+  window.addEventListener('hashchange', () => {
+    if (RM || busy) { route(); return; }
+    busy = true;
+    wipe.style.setProperty('--x', lastPt.x + 'px');
+    wipe.style.setProperty('--y', lastPt.y + 'px');
+    wipe.className = 'wipe in';
+    setTimeout(() => {
+      route();
+      wipe.className = 'wipe out';
+      if (window.__dbyBurst) window.__dbyBurst(innerWidth / 2, innerHeight * .42);
+      setTimeout(() => { wipe.className = 'wipe'; busy = false; }, 520);
+    }, 520);
+  });
   applyLang();
+
+  // ---------- falling hearts background ----------
+  const cv = $('#fx'), cx = cv.getContext('2d');
+  const HEART = new Path2D('M100 168C40 120 6 88 6 52 6 24 28 6 54 6c20 0 36 10 46 26C110 16 126 6 146 6c26 0 48 18 48 46 0 36-34 68-94 116Z');
+  const CRACK = new Path2D('M100 32 90 62 108 84 92 108 104 130 100 168');
+  const STAR = new Path2D('M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z');
+  const COLS = ['#f2a7bb', '#ff5c8a', '#ffd3df', '#ffffff'];
+  function sprite(kind, col) {
+    const c = document.createElement('canvas'); c.width = c.height = 80;
+    const g = c.getContext('2d');
+    g.translate(8, 8); g.shadowColor = col; g.shadowBlur = 10; g.fillStyle = col;
+    if (kind === 'star') { g.scale(64 / 24, 64 / 24); g.fill(STAR); }
+    else if (kind === 'dot') { g.beginPath(); g.arc(32, 32, 14, 0, 7); g.fill(); }
+    else {
+      g.translate(0, 4); g.scale(64 / 200, 64 / 200); g.fill(HEART);
+      if (kind === 'broken') { g.shadowBlur = 0; g.strokeStyle = '#0b0a0d'; g.lineWidth = 12; g.lineJoin = 'round'; g.stroke(CRACK); }
+    }
+    return c;
+  }
+  const SPR = [];
+  ['heart', 'heart', 'broken', 'star', 'star', 'dot'].forEach(k => COLS.forEach(c => SPR.push(sprite(k, c))));
+  let W = 0, H = 0, DPR = 1, parts = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function mk(top) {
+    const z = rnd(.35, 1);
+    return {x: rnd(0, W), y: top ? rnd(-H, 0) - 30 : rnd(0, H), z, s: 10 + z * 18, vy: 18 + z * 42, sw: rnd(12, 40), ph: rnd(0, 6.3), f: rnd(.4, 1.1),
+            r: rnd(0, 6.3), vr: rnd(-.8, .8), a: .18 + z * .55, img: SPR[(Math.random() * SPR.length) | 0]};
+  }
+  function size() {
+    DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    const n = Math.round(Math.min(64, Math.max(22, W / 24)));
+    while (parts.length < n) parts.push(mk(false));
+    parts.length = n;
+  }
+  size(); addEventListener('resize', size);
+  const bursts = [];
+  window.__dbyBurst = (x, y) => {
+    for (let i = 0; i < 18; i++) {
+      const ang = Math.random() * 6.3, sp = rnd(160, 420);
+      bursts.push({x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 120, s: rnd(14, 28), r: rnd(0, 6.3), vr: rnd(-6, 6), life: 1, img: SPR[(Math.random() * 12) | 0]});
+    }
+  };
+  function draw(p, alpha) {
+    cx.globalAlpha = alpha; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.drawImage(p.img, -p.s * .625, -p.s * .625, p.s * 1.25, p.s * 1.25); cx.restore();
+  }
+  let beat = 0, lt = performance.now();
+  const tilt = $('#tilt');
+  function frame(t) {
+    const dt = Math.min(.05, (t - lt) / 1000); lt = t;
+    if (!document.hidden) {
+      beat = window.__dbyLevel ? window.__dbyLevel(beat) : 0;
+      tilt.style.setProperty('--beat', beat.toFixed(3));
+      const sp = 1 + beat * 2.2;
+      cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        if (!RM) { p.y += p.vy * dt * sp; p.ph += dt * p.f; p.r += p.vr * dt; }
+        const x = p.x + Math.sin(p.ph) * p.sw;
+        if (p.y - p.s > H) Object.assign(p, mk(true), {y: -30});
+        draw({x, y: p.y, r: p.r, s: p.s * (1 + beat * .25 * p.z), img: p.img}, Math.min(1, p.a + beat * .3));
+      }
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.vy += 700 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; b.life -= dt * 1.3;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        draw(b, b.life);
+      }
+      cx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // hero tilt follows the pointer
+  if (!RM && matchMedia('(pointer: fine)').matches) {
+    $('#home').addEventListener('pointermove', e => {
+      const r = $('#home').getBoundingClientRect();
+      tilt.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 14 + 'deg');
+      tilt.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 10 + 'deg');
+    });
+    $('#home').addEventListener('pointerleave', () => { tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg'); });
+  }
+
+  // ---------- music ----------
+  const audio = $('#bgm'), pl = $('#player'), vol = $('#vol'), hint = $('#hint');
+  const store = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } };
+  let want = store('dby-music') !== 'off';
+  let volume = +(store('dby-vol') ?? 50); if (!(volume >= 0 && volume <= 100)) volume = 50;
+  let muted = store('dby-muted') === '1';
+  let ac = null, gain = null, an = null, buf = null;
+  function graph() {
+    if (ac || !window.AudioContext && !window.webkitAudioContext) return;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ac.createMediaElementSource(audio);
+      an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .6; buf = new Uint8Array(an.frequencyBinCount);
+      gain = ac.createGain(); src.connect(an); an.connect(gain); gain.connect(ac.destination);
+    } catch (e) { ac = null; gain = null; an = null; }
+  }
+  function applyVol() {
+    const v = muted ? 0 : (volume / 100) ** 1.6;
+    if (gain) { gain.gain.value = v; audio.volume = 1; } else audio.volume = v;
+    vol.value = muted ? 0 : volume;
+    vol.style.setProperty('--v', (muted ? 0 : volume) + '%');
+  }
+  window.__dbyLevel = prev => {
+    if (!an || audio.paused || muted || RM) return prev * .9;
+    an.getByteFrequencyData(buf);
+    let s = 0; for (let i = 1; i < 7; i++) s += buf[i];
+    const p = Math.max(0, s / 6 / 255 - .5) * 2;
+    return p > prev ? p : prev * .9;
+  };
+  function ui() {
+    pl.classList.toggle('playing', !audio.paused);
+    pl.classList.toggle('muted', muted);
+    $('#play').setAttribute('aria-label', audio.paused ? L().play : L().pause);
+    $('#mute').setAttribute('aria-label', muted ? L().unmute : L().mute);
+    vol.setAttribute('aria-label', L().vol);
+  }
+  window.__dbyPlayerUI = ui;
+  function start() {
+    graph(); applyVol();
+    if (ac && ac.state === 'suspended') ac.resume();
+    audio.play().then(() => { hint.hidden = true; ui(); }).catch(() => ui());
+  }
+  $('#play').addEventListener('click', () => {
+    if (audio.paused) { want = true; store('dby-music', 'on'); start(); }
+    else { audio.pause(); want = false; store('dby-music', 'off'); hint.hidden = true; ui(); }
+  });
+  $('#mute').addEventListener('click', () => {
+    muted = !muted; if (!muted && volume === 0) volume = 50;
+    store('dby-muted', muted ? '1' : '0'); applyVol(); ui();
+  });
+  vol.addEventListener('input', () => {
+    volume = +vol.value; muted = volume === 0;
+    store('dby-vol', volume); store('dby-muted', muted ? '1' : '0'); applyVol(); ui();
+  });
+  const first = e => {
+    if (e.target.closest && e.target.closest('#player')) return;
+    removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
+    if (want && audio.paused) start();
+  };
+  addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+  audio.addEventListener('play', ui); audio.addEventListener('pause', ui);
+  hint.hidden = !want;
+  applyVol(); ui();
 }
 </script>
 </body>
