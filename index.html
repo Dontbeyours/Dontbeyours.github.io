@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="img/script.webp">
+<script>try{if(localStorage.getItem('dby-music')!=='off')document.documentElement.classList.add('pre')}catch(e){document.documentElement.classList.add('pre')}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -75,14 +76,34 @@ main,.foot{position:relative;z-index:1}
 .motto{margin:0;font:400 clamp(26px,4.4vw,46px)/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase}
 .motto em{font-style:normal;color:var(--pink);white-space:nowrap}
 .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
-.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:999px;border:1px solid var(--bone);font:500 14px var(--text);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
-.b:hover{transform:translateY(-2px)}
-.b.solid{background:var(--bone);color:var(--ink)}
-.b.solid:hover{background:#fff}
-.b.line{background:transparent;color:var(--bone);border-color:rgba(255,255,255,.35)}
-.b.line:hover{border-color:var(--bone);background:rgba(255,255,255,.06)}
-.b small{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 7px;border-radius:99px;background:var(--bone);color:var(--ink);font:600 12px var(--text);letter-spacing:0}
-.b svg{width:20px;height:20px}
+.b{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:0 9px 0 26px;border-radius:999px;border:1px solid rgba(255,255,255,.28);font:400 17px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;transform:translate(var(--mx,0px),var(--my,0px));transition:transform .4s cubic-bezier(.2,.8,.2,1),color .4s,border-color .4s,box-shadow .4s,letter-spacing .4s}
+.b:active{transform:translate(var(--mx,0px),var(--my,0px)) scale(.97)}
+/* ink/bone circle that grows from the cursor */
+.fx{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.fx::before{content:"";position:absolute;left:var(--x,50%);top:var(--y,50%);width:var(--d,340px);height:var(--d,340px);margin:calc(var(--d,340px) / -2) 0 0 calc(var(--d,340px) / -2);border-radius:50%;background:var(--fill);transform:scale(0);transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.mag:hover .fx::before{transform:scale(1)}
+/* text roll on hover, label drifts with the cursor */
+.lbl{position:relative;display:grid;overflow:hidden;height:1.15em;line-height:1.15;transform:translate(calc(var(--mx,0px) * .35),calc(var(--my,0px) * .35));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.lbl span{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.lbl span+span{position:absolute;left:0;top:0;transform:translateY(110%)}
+.mag:hover .lbl span:first-child{transform:translateY(-110%)}
+.mag:hover .lbl span+span{transform:none}
+/* round icon on the right */
+.ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;transition:transform .5s cubic-bezier(.2,.8,.2,1),background .4s,color .4s}
+.ic svg{width:17px;height:17px}
+.mag:hover .ic{transform:scale(1.12)}
+.mag:hover .ic.arr{transform:scale(1.12) rotate(-45deg)}
+.b.solid{--fill:var(--ink);background:var(--bone);color:var(--ink);border-color:var(--bone);box-shadow:0 14px 34px -10px rgba(255,255,255,.25)}
+.b.solid .ic{background:var(--ink);color:var(--bone)}
+.b.solid:hover{color:var(--bone);box-shadow:0 0 0 6px rgba(243,241,236,.12),0 20px 44px -10px rgba(255,255,255,.4)}
+.b.solid:hover .ic{background:var(--bone);color:var(--ink)}
+.b.line{--fill:var(--bone);background:rgba(255,255,255,.04);color:var(--bone)}
+.b.line .ic{background:rgba(255,255,255,.1);color:var(--bone)}
+.b.line:hover{color:var(--ink);border-color:var(--bone);box-shadow:0 0 0 6px rgba(243,241,236,.08)}
+.b.line:hover .ic{background:var(--ink);color:var(--bone)}
+.b .count{font:400 17px/1 var(--head);letter-spacing:.02em}
+.b.yt:hover .ic{color:#ff2a3d}
+.b.yt .ic svg{width:19px;height:19px}
 .scroll{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 10px var(--text);letter-spacing:.4em;padding-left:.4em;color:var(--grey);text-decoration:none}
 .scroll i{width:1px;height:34px;background:linear-gradient(var(--grey),transparent);animation:drip 2s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
@@ -177,16 +198,26 @@ a.card.lead:hover .rank{background:var(--ink);color:var(--bone)}
 @media(max-width:600px){.player{left:50%;right:auto;transform:translateX(-50%);bottom:12px}.track{display:none}.vol{width:110px}}
 
 /* entry screen */
-.enter{position:fixed;inset:0;z-index:30;display:grid;place-items:center;align-content:center;gap:clamp(18px,3vh,28px);padding:20px;border:0;width:100%;color:var(--bone);background:radial-gradient(55% 50% at 50% 42%,#1c1c1c,#070707 75%);cursor:pointer;font:inherit;transition:opacity .7s ease,visibility .7s}
+.enter{position:fixed;inset:0;z-index:30;display:grid;place-items:center;align-content:center;gap:clamp(18px,3vh,28px);padding:20px;border:0;width:100%;color:var(--bone);background:radial-gradient(55% 50% at 50% 42%,rgba(40,40,40,.55),rgba(7,7,7,.9) 75%);cursor:pointer;font:inherit;transition:opacity .7s ease,visibility .7s}
 .enter img{width:min(340px,66vw,40vh);height:auto;animation:float 6s ease-in-out infinite}
 .enter .e-motto{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:up .8s .3s cubic-bezier(.2,.8,.2,1) forwards}
 .enter .e-motto span{font:500 12px var(--text);letter-spacing:.42em;padding-left:.42em;color:var(--grey)}
 .enter .e-motto strong{font:400 clamp(40px,8vw,72px)/1 var(--head);letter-spacing:.03em;text-transform:uppercase}
-.enter .go{display:inline-flex;align-items:center;gap:12px;padding:15px 30px;border-radius:999px;background:var(--bone);color:var(--ink);font:500 13px var(--text);letter-spacing:.3em;opacity:0;animation:up .8s .6s cubic-bezier(.2,.8,.2,1) forwards;transition:background .2s}
-.enter:hover .go{background:#fff}
-.enter .go svg{width:16px;height:16px}
+.enter .go{--fill:var(--ink);position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:20px;min-height:62px;padding:0 10px 0 32px;border-radius:999px;background:var(--bone);color:var(--ink);font:400 20px/1 var(--head);letter-spacing:.16em;box-shadow:0 16px 40px -12px rgba(255,255,255,.35);opacity:0;transform:translate(var(--mx,0px),var(--my,0px));animation:fadeIn .8s .6s ease forwards;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,color .4s}
+@keyframes fadeIn{to{opacity:1}}
+.enter .go::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(243,241,236,.55);animation:ring 2.4s 1.4s cubic-bezier(.2,.8,.2,1) infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.18,1.45);opacity:0}}
+.enter .go .ic{width:44px;height:44px;background:var(--ink);color:var(--bone)}
+.enter .go .ic svg{width:18px;height:18px}
+.enter .go:hover{color:var(--bone);box-shadow:0 0 0 7px rgba(243,241,236,.14),0 22px 46px -12px rgba(255,255,255,.5)}
+.enter .go:hover::after{animation:none;opacity:0}
+.enter .go:hover .ic{background:var(--bone);color:var(--ink)}
+
+
 .enter small{font:400 12px var(--text);letter-spacing:.14em;color:var(--grey);opacity:0;animation:up .8s .8s forwards}
 .enter.gone{opacity:0;visibility:hidden;pointer-events:none}
+.nav,main,.foot,.player{transition:opacity .8s .15s ease}
+.pre .nav,.pre main,.pre .foot,.pre .player{opacity:0}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* page switch: curtain + logo */
@@ -215,7 +246,6 @@ a.card.lead:hover .rank{background:var(--ink);color:var(--bone)}
   <a class="logo" href="#" aria-label="Dontbeyours"><img src="img/avatar.webp" alt="" width="44" height="44"><span>DONTBEYOURS</span></a>
   <div class="right">
     <div class="tabs"><a href="#" id="t-home" data-t="home">Home</a><a href="#members" id="t-mem" data-t="members">Members</a></div>
-    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><i></i><button type="button" data-lang="th">TH</button></div>
   </div>
 </nav>
 
@@ -226,9 +256,8 @@ a.card.lead:hover .rank{background:var(--ink);color:var(--bone)}
     <div class="mark-w"><img class="mark" id="mark" src="img/script.webp" alt="Dontbeyours" width="700" height="602"></div>
     <p class="motto" data-t="motto">More than a gang. <em>We're family.</em></p>
     <div class="cta">
-      <a class="b solid" href="" data-empty>Dontbeyours Gang</a>
-      <a class="b line" href="#members"><span data-t="members">Members</span> <small id="n1"></small></a>
-      <a class="b line" href="https://www.youtube.com/@Dontbeyours" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .6 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-4.8 31 31 0 0 0-.4-4.8ZM9.7 15.1V8.9l5.8 3.1Z"/></svg>YouTube</a>
+      <a class="b solid mag" href="#members"><span class="fx"></span><span class="lbl"><span>Members</span><span aria-hidden="true">Members</span></span><span class="ic count" id="n1"></span></a>
+      <a class="b line yt mag" href="https://www.youtube.com/@Dontbeyours" target="_blank" rel="noopener"><span class="fx"></span><span class="lbl"><span>YouTube</span><span aria-hidden="true">YouTube</span></span><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .6 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-4.8 31 31 0 0 0-.4-4.8ZM9.7 15.1V8.9l5.8 3.1Z"/></svg></span></a>
     </div>
   </div>
 </section>
@@ -263,7 +292,7 @@ a.card.lead:hover .rank{background:var(--ink);color:var(--bone)}
 <button class="enter" id="enter" type="button">
   <img src="img/script.webp" alt="Dontbeyours" width="700" height="602">
   <span class="e-motto"><span data-t="m1">MORE THAN A GANG.</span><strong data-t="m2">We're family.</strong></span>
-  <span class="go"><span data-t="enter">ENTER</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  <span class="go mag"><span class="fx"></span><span class="lbl"><span>ENTER</span><span aria-hidden="true">ENTER</span></span><span class="ic arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
   <small>IMPULSIVE (Remix)</small>
 </button>
 
@@ -334,34 +363,21 @@ Man Dontbeyours | https://www.facebook.com/man.ucl.167
   $('#n1').textContent = MEMBERS.length;
 
   const T = {
-    th: {home:'หน้าแรก', members:'สมาชิก', kick:'แก๊ง Dontbeyours', motto:'ไม่ใช่แค่แก๊ง <em>เราคือครอบครัว</em>', logosT:'โลโก้',
-         search:'ค้นหาชื่อสมาชิก', prev:'ก่อนหน้า', next:'ถัดไป',
-         page:(p,n)=>`${p} / ${n}`, total:n=>`สมาชิก ${n} คน`, found:(a,n)=>`พบ ${a} จาก ${n} คน`, empty:'ไม่พบสมาชิกที่ค้นหา',
-         nolink:'ยังไม่มีลิงก์เฟส', toast:'ปุ่มนี้ยังไม่ได้ใส่ลิงก์', fbOf:'Facebook ของ', tMem:'สมาชิก · Dontbeyours',
-         m1:'ไม่ใช่แค่แก๊ง', m2:'เราคือครอบครัว', madeby:'สร้างโดย', enter:'เข้าเว็บ', play:'เปิดเพลง', pause:'หยุดเพลง', mute:'ปิดเสียง', unmute:'เปิดเสียง', vol:'ระดับเสียง'},
     en: {home:'Home', members:'Members', kick:'The Dontbeyours Gang', motto:'More than a gang. <em>We\'re family.</em>', logosT:'The Logos',
          search:'Search members', prev:'Prev', next:'Next',
          page:(p,n)=>`${p} / ${n}`, total:n=>`${n} members`, found:(a,n)=>`${a} of ${n} members`, empty:'No members found',
          nolink:'No Facebook link yet', toast:'This button has no link yet', fbOf:'Facebook of', tMem:'Members · Dontbeyours',
          m1:'MORE THAN A GANG.', m2:'We\'re family.', madeby:'Created by', enter:'ENTER', play:'Play music', pause:'Pause music', mute:'Mute', unmute:'Unmute', vol:'Volume'}
   };
-  let lang = 'en';
-  try { lang = localStorage.getItem('dby-lang') || 'en'; } catch (e) {}
-  if (!T[lang]) lang = 'en';
+  const lang = 'en';
   const L = () => T[lang];
   function applyLang() {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = L()[el.dataset.t]; });
     document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = L()[el.dataset.tp]; el.setAttribute('aria-label', L()[el.dataset.tp]); });
-    document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
     route(true);
     if (window.__dbyPlayerUI) window.__dbyPlayerUI();
   }
-  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
-    lang = b.dataset.lang;
-    try { localStorage.setItem('dby-lang', lang); } catch (e) {}
-    applyLang();
-  }));
 
   let q = '', page = 1;
   const CROWN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 7.5 7 11l5-7 5 7 4.5-3.5L19.5 19h-15L2.5 7.5ZM4.5 20.5h15V22h-15z"/></svg>';
@@ -417,6 +433,23 @@ Man Dontbeyours | https://www.facebook.com/man.ucl.167
     clearTimeout(tm);
     tm = setTimeout(() => t.classList.remove('on'), 1800);
   });
+
+
+  // ---------- buttons: magnetic pull + fill growing from the cursor ----------
+  if (matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.mag').forEach(el => {
+      const set = (e, pull) => {
+        const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px');
+        el.style.setProperty('--d', Math.ceil(Math.hypot(r.width, r.height) * 2.2) + 'px');
+        el.style.setProperty('--mx', pull ? ((x / r.width - .5) * 16).toFixed(1) + 'px' : '0px');
+        el.style.setProperty('--my', pull ? ((y / r.height - .5) * 12).toFixed(1) + 'px' : '0px');
+      };
+      el.addEventListener('pointerenter', e => set(e, true));
+      el.addEventListener('pointermove', e => set(e, true));
+      el.addEventListener('pointerleave', e => set(e, false));
+    });
+  }
 
   // ---------- page switch: curtain + logo ----------
   const wipe = $('#wipe');
@@ -539,9 +572,10 @@ Man Dontbeyours | https://www.facebook.com/man.ucl.167
   const dismiss = () => {
     if (!enter.isConnected || enter.classList.contains('gone')) return;
     enter.classList.add('gone');
+    document.documentElement.classList.remove('pre');
     setTimeout(() => enter.remove(), 750);
   };
-  if (!want) enter.remove();
+  if (!want) { enter.remove(); document.documentElement.classList.remove('pre'); }
   else {
     enter.addEventListener('click', () => { start(); dismiss(); });
     enter.focus({preventScroll: true});
